@@ -35,8 +35,8 @@ Provide concise, executable guidance for layering, CQRS, naming conventions, val
 - Keep the Domain layer pure. Do not define DB-access interfaces in Domain. Define DB-access interfaces in Application.
 - Require 100% unit-test coverage for Domain logic, except simple data-holder entities that only provide construction and trivial accessors.
 - Use a simplified CQRS pattern:
-- Query: return Application DTOs without traversing Domain.
-- Command: always create Domain entities and pass through Domain business logic before persistence.
+  - Query: return Application DTOs without traversing Domain.
+  - Command: always create Domain entities and pass through Domain business logic before persistence.
 - Application reads data from repositories and passes it into Domain for business logic execution.
 - If duplicated logic appears in Application, extract it into an Application Service.
 
