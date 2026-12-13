@@ -40,7 +40,6 @@ Reference: Use [decision-tree](references/decision-tree.md) for detailed questio
 - Use pnpm workspace for monorepo; adopt Turborepo if needed.
 - Use zod for validation, vitest for tests, and Biome for formatting.
 - Specify Node.js version in `.nvmrc` and always use the latest LTS.
-- If version confirmation is required, verify with official docs/release notes; if not verifiable, mark as unverified.
 
 ### 4. If it is a web app
 
@@ -54,7 +53,6 @@ Reference: Use [decision-tree](references/decision-tree.md) for detailed questio
 
 - If information is missing, respond with questions only.
 - If everything is confirmed, list the chosen stack and reasons in concise bullets.
-- If the latest-version policy is ambiguous, add a verification method or an unverified note.
 
 ## Examples
 

@@ -28,9 +28,11 @@ Use official Next.js and Vercel documentation as the source of truth, matched to
    - Performance and cost optimizations second
    - Developer experience and maintainability improvements last
 5. Attach an official source URL to every non-trivial recommendation.
-6. End with a verification plan (`next build`, preview deployment checks, promotion or rollback criteria).
+6. When you recommend changes, end with a verification plan (`next build`, preview deployment checks, promotion or rollback criteria).
 
 ## Output Format
+
+Use these sections for reviews, audits, and launch checklists, leaving out any the task does not touch. For a narrow question or an implementation task, answer directly and cite the official sources.
 
 - `Findings`: concrete risks or gaps in the current implementation.
 - `Recommended changes`: minimal patch plan, ordered by impact.

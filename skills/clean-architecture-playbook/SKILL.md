@@ -1,6 +1,6 @@
 ---
 name: clean-architecture-playbook
-description: Summarize and apply Clean Architecture best practices and layer conventions. Use when users ask for Clean Architecture guidance, CQRS command/query patterns, folder and naming conventions, or architecture reviews. Keep responses language-agnostic unless a specific language is requested.
+description: Summarize and apply Clean Architecture best practices and layer conventions. Use when users ask for Clean Architecture guidance, CQRS command/query patterns, folder and naming conventions, or architecture reviews.
 ---
 
 # Clean Architecture Playbook
@@ -15,13 +15,13 @@ Provide concise, executable guidance for layering, CQRS, naming conventions, val
 2. If the request targets an endpoint, confirm entity and command/query type.
 3. If Rust is requested, read `references/rust.md`.
 4. If TypeScript + NestJS is requested, read `references/typescript-nestjs.md`.
-5. Build the response using the structure below.
+5. For a summary or an architecture review, organize the answer around the sections below that the request touches. For implementation support or a narrow question, answer it directly.
 6. Keep phrasing language-agnostic unless the user asks for a specific stack.
 7. Calibrate recommendations by project scale: for large long-lived systems prefer full layered Clean Architecture; for small teams/MVPs allow vertical slices with strict boundary rules.
 
 ## Response Structure
 
-- `Summary` (1-3 sentences)
+- `Summary`
 - `Layering Rules`
 - `Boundaries & DTOs`
 - `Commands vs Queries`
