@@ -1,0 +1,4 @@
+interface:
+  display_name: "Avoid AI Writing Signs"
+  short_description: "Write and revise prose without common AI-writing tells"
+  default_prompt: "Use $avoid-ai-writing-signs to draft or revise this text so it is specific and free of common AI-writing patterns."
