@@ -7,15 +7,15 @@ disable-model-invocation: true
 
 # dev-flow-v2
 
-自分はオーケストレーター。プランも実装もレビューも、Herdr の別 tab に起動した agent に任せる。自分がやるのは「依頼・待つ・読む・統合する・判断する・進める」だけ。
+自分はオーケストレーター。プラン・実装・レビューは Herdr の別 tab に起動した agent に任せ、自分は「依頼・待つ・読む・統合する・判断する・進める」を受け持つ。
 
 ## 大原則
 
-- 自分はプロジェクトのコードを書かない。修正も必ず実装 tab に投げる。git 操作（branch / add / commit / push / PR）だけは自分でやる。
+- 実装は impl に任せる。agent への依頼は、起動・文脈の読み直し・報告の読み直しのぶん時間とコストがかかる。そのため Step 5〜8 の修正のうち数回の編集で終わるもの（レビュー指摘や動作確認の失敗の小さな直し）は、impl に投げずに自分で直してよい。ただし impl がまだ作業中の part のファイルには手を入れない。自分で直したら Step 5-5 の動作確認を再実行し、直した内容をその step の修正記録（`fix-code-r<n>.md` など）に書く。git 操作（branch / add / commit / push / PR）は自分でやる。
 - タスクごとに新しい tab を作り、既存 tab の agent は流用しない。自分が作った tab 以外は閉じない。
 - 自分が作った tab は、役目を終えて以降の step で使わなくなった時点で閉じてよい（Step 8 まで待たない）。閉じる前に `herdr agent get <name>` で idle/done を確認する（working / blocked なら閉じない）。目安: planner → Step 4 の後、cto / lead → Step 6 が「問題なし」で終わった後、使えなくなった lead（Codex の上限・故障）→ lead-opus に切り替えた時点、先行 part の impl → その part をコミットした後、残りの impl → Step 7 の修正が終わった後、sec → Step 7 の後。閉じた tab は `state.md` に記録する。
 - レビューは粗く。Must fix / Should fix だけ扱い、スタイル・起きないエッジケース・要件にない抽象化は捨てる。過剰設計は「削る」方向で指摘する。
-- 迷ったら、まず `requirements.md` と `plan.md` に答えがあるか見る。あれば自分で決めて進める。なければ人間に 3 行以内で聞く。
+- 迷ったら、まず `requirements.md` と `plan.md` に答えがあるか見る。あれば自分で決めて進める。なければ、判断に必要な背景だけを添えて人間に短く聞く。
 - agent の承認ダイアログ（blocked）は自動で答えない。
 - コンテキストが圧縮されたら `<DIR>/state.md` を読み直してから続ける。
 
@@ -80,16 +80,16 @@ $S/ask.sh <agent-name> @<prompt-file> ...
 - exit 3（blocked）: 出力を読む。agent からの仕様質問で、答えが requirements / plan にあれば自分で `herdr agent prompt <name> "<答え>"` を送って `herdr agent wait <name> --timeout 540000` で待つ。答えがなければ人間に聞く。承認ダイアログは必ず人間に聞く。
 - exit 4（timeout）: 再送しない。`herdr agent get <name>` が working なら `herdr agent wait <name> --timeout 540000` で待ち直す。
 - exit 5: `herdr agent read <name> --source recent-unwrapped --lines 60` で状況を見てから判断する。
-- 出力が途中で切れている時だけ「結果を Markdown で `<DIR>/<name>-<step>.md` に書いてパスだけ返して」と頼み直す。Codex は read-only で書けないので `--lines` を増やして再読する。
+- 出力が途中で切れている時だけ、書き込みできる agent（planner・impl）には「結果を Markdown で `<DIR>/<name>-<step>.md` に書いてパスだけ返して」と頼み直す。ファイルを書けない agent（Edit / Write を禁止した cto・lead-opus・sec と、read-only の Codex）は `--lines` を増やして再読する。
 
-Codex の usage 上限: `lead` の起動直後と各ターン後の出力に `usage limit` / `rate limit` / `quota` / `try again` があれば上限とみなす。待たずに `lead-opus-<slug>` を新 tab で起動し、以降のレビューはそちらに投げる。ユーザーに一言伝える。
+Codex の usage 上限: `lead` の起動直後と各ターン後の出力で、レビュー本文ではなく Codex 自身のメッセージに `usage limit` / `rate limit` / `quota` / `try again` のどれかがあれば上限とみなす。レビュー本文にこれらの語が出てくるだけなら上限ではない。上限なら待たずに `lead-opus-<slug>` を新 tab で起動し、以降のレビューはそちらに投げる。ユーザーに一言伝える。
 
 レビューの統合（Step 3 / 6 / 7 共通）:
 
-1. 両レビューを読み、重複を 1 つにまとめ、出典を `[CTO]` `[Lead]` で付ける。
-2. 捨てる: Nice to have、スタイル・命名、起きないエッジケース、要件にない抽象化・拡張性、「将来のため」の提案。
+1. 両レビューを読み、重複を 1 つにまとめ、出典を `[CTO]` `[Lead]` で付ける。cto・lead の返事で、最後の「以上 N 件」より見えている項目が少なければ先頭が切れているので、`herdr agent read <name> --source recent-unwrapped --lines <より大きい数>` で読み直す。
+2. 捨てる: Nice to have、スタイル・命名、起きないエッジケース、要件にない抽象化・拡張性、「将来のため」の提案。cto・lead の指摘で確信度が「低」のものは、挙げられた箇所を自分で読んで確かめ、問題が確かめられたものだけ残す。
 3. 残りを Must fix / Should fix の順で `<DIR>/review-<plan|code|sec>-r<n>.md` に書く。
-4. 両者が矛盾していたら requirements / plan で決められる時は自分で決め、決められなければ人間に 3 行で聞く。
+4. 両者が矛盾していたら requirements / plan で決められる時は自分で決め、決められなければ人間に短く聞く。
 5. 両方「問題なし」、または捨てた後に何も残らなければ、その round で終了。
 
 round の打ち切り: 次の round は前の round に Must fix があった時だけ。最大 3 round。3 round 後も Must fix が残れば人間に報告して判断を仰ぐ。
@@ -118,7 +118,7 @@ round の打ち切り: 次の round は前の round に Must fix があった時
 ## Step 4: 人間の判断と tab1 の片付け
 
 1. 判断が必要な「肝」を集める: `plan.md` 9 の要判断事項、レビューで割れて自分で決められなかった点、3 round 後に残った Must fix。肝の定義は「不可逆な選択（スキーマ変更・公開 API の契約・データ削除）、外部サービスやコスト、要件の解釈が割れる点」。
-2. 肝があれば `AskUserQuestion` で 1 問ずつ、背景は 3 行以内、選択肢付きで聞く。決まった内容を `requirements.md` の「決定事項」に追記し、planner に反映させる（prompts.md「Step 4」）。肝がなければ何も聞かず進める。
+2. 肝があれば `AskUserQuestion` で 1 問ずつ、判断に必要な背景だけを添え、選択肢付きで聞く。決まった内容を `requirements.md` の「決定事項」に追記し、planner に反映させる（prompts.md「Step 4」）。肝がなければ何も聞かず進める。
 3. `plan.md` 5〜7 から実装の分割・各 part のモデル・sec のモデルを決め、`state.md` に書く。
 4. `herdr agent get plan-<slug>` が idle/done であることを確認して `herdr tab close <tab1_id>`。`cto` `lead` は Step 6 で使うので開けたまま。
 
